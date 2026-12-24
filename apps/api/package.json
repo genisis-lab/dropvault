@@ -13,9 +13,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "better-auth": "1.6.23",
+    "better-auth": "1.7.30",
     "drizzle-orm": "0.45.2",
-    "hono": "4.12.34"
+    "hono": "4.13.28"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.21.2",

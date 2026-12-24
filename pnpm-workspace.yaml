@@ -4,7 +4,11 @@ packages:
 overrides:
   esbuild: 0.28.1
   nanoid: 3.3.18
-  vite: 8.1.5
+  vite: 8.4.5
+  ws@8: 8.23.1
+  zod@4: 4.6.7
+  source-map-js: 1.2.2
+  parse5@7: 8.1.1
 
 # These exact direct/locked releases were intentionally reviewed and pinned.
 # Keep pnpm 11's one-day quarantine for every other newly published package.
