@@ -11,10 +11,8 @@ test("serves the Dropvault app shell", async ({ page }) => {
 
 test("mounts something into the root element", async ({ page }) => {
   await page.goto("/")
-  // Give the SPA a moment to hydrate, then assert the root is not empty.
-  await page.waitForLoadState("networkidle")
-  const childCount = await page.locator("#root > *").count()
-  expect(childCount).toBeGreaterThan(0)
+  // Background requests can continue after the shell mounts.
+  await expect(page.locator("#root > *").first()).toBeAttached()
 })
 
 test("responsive controls and upload scheduling fit their layouts", async ({
