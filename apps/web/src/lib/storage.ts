@@ -1,0 +1,16 @@
+// Accessing window.localStorage itself can throw when site data is blocked.
+export function readPreference(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writePreference(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Preferences still apply for the current session.
+  }
+}

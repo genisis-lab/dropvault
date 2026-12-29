@@ -1,3 +1,5 @@
+import { readPreference, writePreference } from "./storage";
+
 // Persisted UI preferences (sort key + view mode) so a user's choices survive reloads.
 export type SortKey = "newest" | "name" | "size" | "expiring";
 export type ViewMode = "grid" | "list";
@@ -7,32 +9,20 @@ const VIEW_KEY = "dropvault-view";
 const SORTS: SortKey[] = ["newest", "name", "size", "expiring"];
 
 export function readSort(): SortKey {
-  const v = (
-    typeof localStorage !== "undefined" ? localStorage.getItem(SORT_KEY) : null
-  ) as SortKey | null;
+  const v = readPreference(SORT_KEY) as SortKey | null;
   return v && SORTS.includes(v) ? v : "newest";
 }
 export function writeSort(v: SortKey) {
-  try {
-    localStorage.setItem(SORT_KEY, v);
-  } catch {}
+  writePreference(SORT_KEY, v);
 }
 export function hasStoredView(): boolean {
-  if (typeof localStorage === "undefined") return false;
-  try {
-    return localStorage.getItem(VIEW_KEY) === "list" ||
-      localStorage.getItem(VIEW_KEY) === "grid";
-  } catch {
-    return false;
-  }
+  const stored = readPreference(VIEW_KEY);
+  return stored === "list" || stored === "grid";
 }
 export function readView(fallback: ViewMode = "grid"): ViewMode {
-  if (typeof localStorage === "undefined") return fallback;
-  const stored = localStorage.getItem(VIEW_KEY);
+  const stored = readPreference(VIEW_KEY);
   return stored === "list" || stored === "grid" ? stored : fallback;
 }
 export function writeView(v: ViewMode) {
-  try {
-    localStorage.setItem(VIEW_KEY, v);
-  } catch {}
+  writePreference(VIEW_KEY, v);
 }

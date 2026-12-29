@@ -1,3 +1,4 @@
+import { readPreference, writePreference } from "../lib/storage";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -384,28 +385,22 @@ export default function Dashboard({
   // Eligible accounts keep uploads forever unless they pick an expiry.
   const [keepUploadsForever, setKeepUploadsForever] = useState(true);
   const [uploadSummary, setUploadSummary] = useState("");
-  const [firstRunTipDismissed, setFirstRunTipDismissed] = useState(() => {
-    try {
-      return localStorage.getItem(FIRST_RUN_TIP_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const [firstRunTipDismissed, setFirstRunTipDismissed] = useState(
+    () => readPreference(FIRST_RUN_TIP_KEY) === "1",
+  );
   function dismissFirstRunTip() {
     setFirstRunTipDismissed(true);
-    try {
-      localStorage.setItem(FIRST_RUN_TIP_KEY, "1");
-    } catch {}
+    writePreference(FIRST_RUN_TIP_KEY, "1");
   }
   const uploadsKeptForever = canKeepForever && keepUploadsForever;
   const [dismissedQuota, setDismissedQuota] = useState<number | null>(() => {
-    const v = localStorage.getItem("dropvault-storage-notice-dismissed");
+    const v = readPreference("dropvault-storage-notice-dismissed");
     return v == null || v === "" ? null : Number(v);
   });
   function dismissStorageNotice() {
     if (quotaBytes == null) return;
     setDismissedQuota(quotaBytes);
-    localStorage.setItem(
+    writePreference(
       "dropvault-storage-notice-dismissed",
       String(quotaBytes),
     );
@@ -420,10 +415,11 @@ export default function Dashboard({
     const requests = myLimitRequestsQuery.data;
     if (!requests) return;
     const KEY = "dropvault-seen-limit-requests";
-    const firstRun = localStorage.getItem(KEY) == null;
+    const previous = readPreference(KEY);
+    const firstRun = previous == null;
     let seen: Record<string, string> = {};
     try {
-      seen = JSON.parse(localStorage.getItem(KEY) || "{}");
+      seen = JSON.parse(previous || "{}");
     } catch {
       seen = {};
     }
@@ -445,7 +441,7 @@ export default function Dashboard({
       seen[r.id] = r.status;
       changed = true;
     }
-    if (changed || firstRun) localStorage.setItem(KEY, JSON.stringify(seen));
+    if (changed || firstRun) writePreference(KEY, JSON.stringify(seen));
     if (approved) qc.invalidateQueries({ queryKey: ["account"] });
   }, [myLimitRequestsQuery.data]);
   const invalidate = () => {

@@ -181,3 +181,17 @@ test("responsive controls and upload scheduling fit their layouts", async ({
   const faviconResponse = await page.request.get("/favicon.svg")
   expect(faviconResponse.ok()).toBe(true)
 })
+
+test("sign-in renders with blocked storage and a stalled font stylesheet", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage blocked", "SecurityError") },
+    })
+  })
+  await page.route("**/api/**", route =>
+    route.fulfill({ contentType: "application/json", body: "null" }),
+  )
+  await page.route("https://fonts.googleapis.com/**", () => {})
+  await page.goto("/", { waitUntil: "commit" })
+  await expect(page.getByText("Welcome back", { exact: true })).toBeVisible()
+})

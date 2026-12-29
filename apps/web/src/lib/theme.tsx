@@ -45,7 +45,6 @@ export function applyTheme(theme: Theme): ResolvedTheme {
 }
 
 function readStorage(key: string): Theme | null {
-  if (typeof localStorage === "undefined") return null;
   try {
     const value = localStorage.getItem(key);
     return value == null ? null : resolveTheme(value, DEFAULT_THEME);

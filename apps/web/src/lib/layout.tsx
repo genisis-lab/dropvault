@@ -42,7 +42,6 @@ function isLayout(value: unknown): value is Layout {
 }
 
 function readStoredLayout(): Layout {
-  if (typeof localStorage === "undefined") return "calm";
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (isLayout(stored)) return stored;
